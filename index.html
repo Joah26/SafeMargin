@@ -800,7 +800,9 @@
 
   function renderSolve() {
     var res = S.solvePrice(state, targetKind, targetValue);
-    var label = targetKind === "profit" ? won(targetValue) + "원" : pct(targetValue, 1);
+    var tl = Math.round(targetValue * 10) / 10;
+    var label = targetKind === "profit" ? won(targetValue) + "원" : "마진 " + tl + "%";
+    var tail = targetKind === "profit" ? "을" : "를";
     var rows = res.results.map(function (x) {
       if (x.price == null) {
         return '<tr><td>' + x.name + '</td><td colspan="4" style="text-align:right;color:var(--danger);font-weight:700;font-size:11.5px">이 조건에서는 목표 달성 불가</td></tr>';
@@ -818,12 +820,12 @@
     var si = $("solveInsight");
     if (!ok.length) {
       si.className = "insight bad";
-      $("solveInsightText").innerHTML = "이 조건으로는 어떤 마켓에서도 <b>" + label + "</b>을 남길 수 없어요. 원가·광고비·할인을 먼저 낮춰 보세요.";
+      $("solveInsightText").innerHTML = "이 조건으로는 어떤 마켓에서도 <b>" + label + "</b>" + tail + " 남길 수 없어요. 원가·광고비·할인을 먼저 낮춰 보세요.";
     } else {
       var lo = ok.reduce(function (a, b) { return b.price < a.price ? b : a; }, ok[0]);
       var hi = ok.reduce(function (a, b) { return b.price > a.price ? b : a; }, ok[0]);
       si.className = "insight";
-      $("solveInsightText").innerHTML = "<b>" + label + "</b>을 남기려면 " + bold(lo.name) + part(lo.name, "은", "는") + " <b>" + won(lo.price) + "원</b>부터, " +
+      $("solveInsightText").innerHTML = "<b>" + label + "</b>" + tail + " 남기려면 " + bold(lo.name) + part(lo.name, "은", "는") + " <b>" + won(lo.price) + "원</b>부터, " +
         josa(hi.name, "은", "는") + " <b>" + won(hi.price) + "원</b>부터 가능해요. 차이 <b>" + won(hi.price - lo.price) + "원</b>.";
     }
   }
