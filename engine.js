@@ -101,7 +101,7 @@
       ssTier: findTier(ss.tier || (raw.ssTier || "zero")).v,
       ssInflow: findInflow(ss.inflow || (raw.ssInflow || "naver")).v,
       cpCat: findCat(cp.cat || (raw.cpCat || "7.8|일반")).v,
-      cpFulfill: cp.fulfill === "rocket" ? "rocket" : "seller",
+      cpFulfill: ((cp.fulfill || raw.cpFulfill) === "rocket") ? "rocket" : "seller",
       cpSize: findSize(cp.size || (raw.cpSize || "s")).v,
       cpQty: Math.max(1, Math.round(num(cp.qty && cp.qty > 0 ? cp.qty : raw.cpQty) || 100)),
       ownPg: clampMin(num(own.pg == null ? raw.ownPg : own.pg) || 3.4, 0)

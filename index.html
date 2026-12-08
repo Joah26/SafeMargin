@@ -890,7 +890,7 @@
   });
 
   ["inTier", "inInflow", "inCat", "inFulfill", "inSize"].forEach(function (id) {
-    $(id).addEventListener("change", function () { interacted = true; render(); });
+    $(id).addEventListener("change", function () { interacted = true; writeInputs(); render(); });
   });
 
   $("segAd").addEventListener("click", function (e) {
