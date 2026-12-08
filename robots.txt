@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://joah26.github.io/SafeMargin/sitemap.xml
