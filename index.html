@@ -130,6 +130,10 @@
   }
   .hero-live b { font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
   .hero-live span { color: rgba(255,255,255,.82); font-size: 11.5px; }
+  @media (max-width: 620px) {
+    .hero-live { flex-direction: column; gap: 1px; }
+    .hero-live span { font-size: 11px; }
+  }
 
   /* ── 탭 ── */
   .tabs {
@@ -192,7 +196,7 @@
   .seg button.on { background: var(--card); color: var(--accent); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--accent-line); }
 
   /* 마켓 설정 3블록 */
-  .market-setup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+  .market-setup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; align-items: start; }
   @media (max-width: 760px) { .market-setup { grid-template-columns: 1fr; } }
   .mset { background: var(--card-sub); border: 1px solid var(--line); border-radius: 15px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
   .mset-name { font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
