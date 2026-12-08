@@ -708,6 +708,7 @@
   function renderCalc() {
     var r = S.compute(state);
     var bestKey = r.best.key;
+    $("fieldSize").classList.toggle("hidden", state.cpFulfill !== "rocket");
 
     // 히어로
     $("heroBest").textContent = r.best.name + " " + wonWon(r.best.profit);
@@ -890,7 +891,7 @@
   });
 
   ["inTier", "inInflow", "inCat", "inFulfill", "inSize"].forEach(function (id) {
-    $(id).addEventListener("change", function () { interacted = true; writeInputs(); render(); });
+    $(id).addEventListener("change", function () { interacted = true; render(); });
   });
 
   $("segAd").addEventListener("click", function (e) {
