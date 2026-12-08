@@ -272,7 +272,8 @@
   .btn.primary:hover { color: #fff; filter: brightness(1.05); }
 
   /* 역산 결과 */
-  .solve-table { width: 100%; border-collapse: collapse; }
+  .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .solve-table { width: 100%; min-width: 320px; border-collapse: collapse; }
   .solve-table th, .solve-table td { padding: 10px 6px; font-size: 12px; text-align: right; border-bottom: 1px solid var(--line); }
   .solve-table th { color: var(--muted); font-weight: 700; font-size: 11px; }
   .solve-table th:first-child, .solve-table td:first-child { text-align: left; font-weight: 800; }
@@ -511,12 +512,14 @@
         <span class="ico">🎯</span>
         <p id="solveInsightText">목표를 넣으면 각 마켓에서 필요한 최소 판매가를 계산합니다.</p>
       </div>
-      <table class="solve-table" id="solveTable">
-        <thead>
-          <tr><th>마켓</th><th>최소 판매가</th><th>지금 대비</th><th>그때 순이익</th><th>마진율</th></tr>
-        </thead>
-        <tbody id="solveBody"></tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="solve-table" id="solveTable">
+          <thead>
+            <tr><th>마켓</th><th>최소 판매가</th><th>지금 대비</th><th>그때 순이익</th><th>마진율</th></tr>
+          </thead>
+          <tbody id="solveBody"></tbody>
+        </table>
+      </div>
       <p class="foot-note">광고비를 ROAS%로 넣었다면 판매가에 따라 광고비도 함께 올라가는 것으로 계산했습니다.</p>
     </section>
   </div>
@@ -618,6 +621,14 @@
     var f = Math.pow(10, d == null ? 1 : d);
     return (Math.round(n * f) / f).toFixed(d == null ? 1 : d) + "%";
   }
+  /* 한국어 조사: 받침 유무로 이/가, 은/는, 을/를 */
+  function part(word, withB, withoutB) {
+    var code = word.charCodeAt(word.length - 1);
+    if (code < 0xAC00 || code > 0xD7A3) return withoutB;
+    return (code - 0xAC00) % 28 !== 0 ? withB : withoutB;
+  }
+  function josa(word, withB, withoutB) { return word + part(word, withB, withoutB); }
+  function bold(word) { return "<b>" + word + "</b>"; }
 
   /* ── 드롭다운 채우기 ── */
   function fillSelect(el, list, valueKey, labelKey) {
@@ -738,12 +749,17 @@
       txt = "지금 조건은 <b>세 마켓 모두 역마진</b>이에요. 판매가를 올리거나 원가·광고비를 낮춰야 팔수록 남습니다.";
     } else if (losses.length > 0) {
       ins.className = "insight bad";
-      txt = losses.map(function (m) { return "<b>" + m.name + "</b>"; }).join(", ") +
-        "는 지금 <b>팔수록 손해</b>예요. 나머지 마켓 기준으로 판매가를 올리면 ②번 목표 역산에서 바로 확인할 수 있어요.";
+      txt = losses.map(function (m) { return bold(m.name) + part(m.name, "은", "는"); }).join(", ") +
+        " 지금 <b>팔수록 손해</b>예요. ②번 목표 역산에서 남는 판매가를 바로 확인할 수 있어요.";
     } else {
       ins.className = "insight";
-      txt = "<b>" + r.best.name + "</b>이(가) 제일 남아요. " + r.worst.name + "보다 건당 <b>" + won(r.spread) + "원</b> 더 남습니다. " +
-        "광고비가 <b>ROAS " + (isFinite(r.worst.breakevenRoas) ? Math.round(r.worst.breakevenRoas) : "—") + "%</b>보다 비싸지면 " + r.worst.short + "는 적자로 돌아섭니다.";
+      txt = bold(r.best.name) + part(r.best.name, "이", "가") + " 제일 남아요. " + r.worst.name + "보다 건당 <b>" + won(r.spread) + "원</b> 더 많습니다.";
+      if (isFinite(r.worst.breakevenRoas)) {
+        txt += " " + josa(r.worst.name, "은", "는") + " ROAS가 <b>" + Math.round(r.worst.breakevenRoas) + "%</b> 밑으로 떨어지면 적자예요.";
+      }
+      if (r.best.key === "own") {
+        txt += " 자사몰은 손님을 직접 불러와야 해서 실제로는 광고비가 더 들 수 있어요.";
+      }
     }
     $("insightText").innerHTML = txt;
 
@@ -778,8 +794,8 @@
       var lo = ok.reduce(function (a, b) { return b.price < a.price ? b : a; }, ok[0]);
       var hi = ok.reduce(function (a, b) { return b.price > a.price ? b : a; }, ok[0]);
       si.className = "insight";
-      $("solveInsightText").innerHTML = "<b>" + label + "</b>을 남기려면 " + lo.name + "은(는) <b>" + won(lo.price) + "원</b>부터, " +
-        hi.name + "은(는) <b>" + won(hi.price) + "원</b>부터 가능해요. 차이 <b>" + won(hi.price - lo.price) + "원</b>.";
+      $("solveInsightText").innerHTML = "<b>" + label + "</b>을 남기려면 " + bold(lo.name) + part(lo.name, "은", "는") + " <b>" + won(lo.price) + "원</b>부터, " +
+        josa(hi.name, "은", "는") + " <b>" + won(hi.price) + "원</b>부터 가능해요. 차이 <b>" + won(hi.price - lo.price) + "원</b>.";
     }
   }
 
