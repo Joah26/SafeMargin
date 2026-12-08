@@ -713,6 +713,15 @@
       : (state.tax === "simple"
         ? "소매업 부가율 15% → 공급대가의 1.5%, 매입의 0.5%는 공제. 연매출 4,800만원 미만이면 납부 면제."
         : "면세 사업자나 면세 품목이면 부가세를 빼고 계산합니다.");
+    syncTargetUI();
+  }
+
+  function syncTargetUI() {
+    $("lblTarget").textContent = targetKind === "profit" ? "목표 개당 순이익" : "목표 마진율";
+    $("targetUnit").textContent = targetKind === "profit" ? "원" : "%";
+    Array.prototype.forEach.call($("segTarget").children, function (b) {
+      b.classList.toggle("on", b.getAttribute("data-tk") === targetKind);
+    });
   }
 
   /* ── 마켓 카드 렌더 ── */
@@ -1018,6 +1027,8 @@
 
   /* ── 시작 ── */
   loadHash();
+  if (targetKind === "margin") $("inTarget").value = String(targetValue);
+  else $("inTarget").value = won(targetValue);
   writeInputs();
   render();
 })();
